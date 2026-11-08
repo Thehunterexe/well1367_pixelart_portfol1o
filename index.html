@@ -1,0 +1,1800 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PIXEL ROGUELIKE MUSIC</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+
+  :root {
+    --bg: #0b0218;
+    --panel: #160a2e;
+    --panel2: #220f3d;
+    --line: #3d1d63;
+    --cyan: #29f3ff;
+    --pink: #ff3ea5;
+    --yellow: #ffd400;
+    --green: #37ff8b;
+    --purple: #b26bff;
+    --text: #e9f6ff;
+    --muted: #9d8ec7;
+  }
+
+  * {
+    box-sizing: border-box;
+    image-rendering: pixelated;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    min-height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Press Start 2P", "Courier New", monospace;
+  }
+
+  body {
+    padding: 18px;
+    background-image:
+      linear-gradient(rgba(255,255,255,.025) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,.025) 1px, transparent 1px),
+      radial-gradient(circle at 15% 0%, #3b0b56 0, transparent 35%),
+      radial-gradient(circle at 90% 100%, #063d4a 0, transparent 35%);
+    background-size: 24px 24px, 24px 24px, auto, auto;
+  }
+
+  body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    background:
+      repeating-linear-gradient(
+        0deg,
+        rgba(0,0,0,.18) 0px,
+        rgba(0,0,0,.18) 1px,
+        transparent 1px,
+        transparent 3px
+      );
+    mix-blend-mode: multiply;
+    z-index: 999;
+  }
+
+  .wrap {
+    max-width: 1600px;
+    margin: auto;
+  }
+
+  .title {
+    text-align: center;
+    margin: 10px 0 18px;
+  }
+
+  h1 {
+    margin: 0;
+    font-size: clamp(20px, 4.4vw, 42px);
+    color: var(--cyan);
+    text-shadow:
+      3px 0 0 var(--pink),
+      -3px 0 0 var(--pink),
+      0 3px 0 var(--pink),
+      0 -3px 0 var(--pink),
+      5px 5px 0 #20062e;
+  }
+
+  .subtitle {
+    margin-top: 12px;
+    font-size: 10px;
+    color: var(--muted);
+    line-height: 1.7;
+  }
+
+  .panel {
+    background: var(--panel);
+    border: 4px solid var(--cyan);
+    box-shadow:
+      0 0 0 4px #000,
+      8px 8px 0 rgba(0,0,0,.55),
+      0 0 24px rgba(41,243,255,.18);
+    padding: 14px;
+    margin-bottom: 16px;
+  }
+
+  .panel-title {
+    font-size: 11px;
+    color: var(--yellow);
+    margin-bottom: 12px;
+    text-shadow: 2px 2px 0 #000;
+  }
+
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    justify-content: center;
+  }
+
+  button, select, input[type="number"] {
+    font-family: inherit;
+    font-size: 9px;
+    color: var(--text);
+    background: #0d0620;
+    border: 3px solid var(--cyan);
+    padding: 9px 10px;
+    cursor: pointer;
+    box-shadow: 3px 3px 0 #000;
+    transition: background .18s ease, color .18s ease, border-color .18s ease, box-shadow .18s ease, transform .08s ease;
+  }
+
+  button:hover, select:hover {
+    background: var(--cyan);
+    color: #04121a;
+  }
+
+  button:active {
+    transform: translate(2px, 2px);
+    box-shadow: 1px 1px 0 #000;
+  }
+
+  .btn-pink { border-color: var(--pink); }
+  .btn-pink:hover { background: var(--pink); color: #250018; }
+
+  .btn-yellow { border-color: var(--yellow); }
+  .btn-yellow:hover { background: var(--yellow); color: #262000; }
+
+  .btn-green { border-color: var(--green); }
+  .btn-green:hover { background: var(--green); color: #00220f; }
+
+  .btn-purple { border-color: var(--purple); }
+  .btn-purple:hover { background: var(--purple); color: #180026; }
+
+  .btn-danger { border-color: #ff5555; }
+  .btn-danger:hover { background: #ff5555; color: #2b0000; }
+
+  .playing {
+    background: var(--pink) !important;
+    color: #250018 !important;
+    border-color: var(--pink) !important;
+    box-shadow: 0 0 18px var(--pink) !important;
+  }
+
+  label {
+    font-size: 8px;
+    color: var(--muted);
+  }
+
+  input[type="range"] {
+    width: 110px;
+    accent-color: var(--cyan);
+  }
+
+  .studio {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 340px;
+    gap: 16px;
+    align-items: stretch;
+  }
+
+  .sequencer-panel {
+    display: flex;
+    flex-direction: column;
+    min-height: 640px;
+  }
+
+  .sequencer {
+    flex: 1;
+    overflow: auto;
+    padding-bottom: 6px;
+  }
+
+  .grid {
+    display: grid;
+    gap: 3px;
+  }
+
+  .row-label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 8px;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  .row-color {
+    width: 10px;
+    height: 10px;
+    border: 2px solid #000;
+  }
+
+  .cell {
+    width: 22px;
+    height: 30px;
+    background: #080418;
+    border: 2px solid #2b1650;
+    cursor: pointer;
+    position: relative;
+    transition:
+      background-color .18s ease,
+      border-color .18s ease,
+      box-shadow .18s ease,
+      transform .12s ease;
+  }
+
+  .cell:hover {
+    border-color: var(--cyan);
+    transform: translateY(-2px);
+  }
+
+  .cell.note-start,
+  .cell.note-continue {
+    border-color: #000;
+    box-shadow: inset 0 0 0 2px rgba(0,0,0,.55);
+  }
+
+  .cell.note-start::after,
+  .cell.note-continue::after {
+    content: "";
+    position: absolute;
+    inset: 3px;
+    background: currentColor;
+    transition: opacity .18s ease, transform .18s ease;
+  }
+
+  .cell.note-start {
+    animation: note-pop .22s ease;
+  }
+
+  .cell.note-continue {
+    animation: note-grow .22s ease;
+  }
+
+  @keyframes note-pop {
+    0% {
+      transform: scale(.55);
+      opacity: .2;
+    }
+
+    60% {
+      transform: scale(1.12);
+      opacity: 1;
+    }
+
+    100% {
+      transform: scale(1);
+      opacity: 1;
+    }
+  }
+
+  @keyframes note-grow {
+    0% {
+      opacity: .15;
+      transform: scaleX(.55);
+    }
+
+    100% {
+      opacity: 1;
+      transform: scaleX(1);
+    }
+  }
+
+  .cell.erasing {
+    animation: note-erase .18s ease;
+  }
+
+  @keyframes note-erase {
+    0% {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    100% {
+      opacity: .15;
+      transform: scale(.75);
+    }
+  }
+
+  .cell.beat {
+    border-color: #5b3d86;
+  }
+
+  .cell.current {
+    outline: 2px solid var(--yellow);
+    outline-offset: -2px;
+  }
+
+  .ruler {
+    display: grid;
+    gap: 3px;
+    margin-bottom: 6px;
+  }
+
+  .ruler div {
+    font-size: 7px;
+    text-align: center;
+    color: var(--muted);
+  }
+
+  .ruler .bar {
+    color: var(--yellow);
+  }
+
+  .side-panel {
+    background: var(--panel);
+    border: 4px solid var(--pink);
+    box-shadow:
+      0 0 0 4px #000,
+      8px 8px 0 rgba(0,0,0,.55);
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    min-height: 640px;
+  }
+
+  .track-list {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    overflow-y: auto;
+    padding-right: 4px;
+    min-height: 430px;
+  }
+
+  .track-card {
+    background: var(--panel2);
+    border: 3px solid var(--line);
+    padding: 10px;
+    min-height: 175px;
+    transition: border-color .2s ease, box-shadow .2s ease, transform .2s ease;
+  }
+
+  .track-card:hover {
+    border-color: var(--cyan);
+    box-shadow: 0 0 14px rgba(41,243,255,.2);
+    transform: translateY(-2px);
+  }
+
+  .track-card h3 {
+    margin: 0 0 8px;
+    font-size: 9px;
+    color: var(--cyan);
+    display: flex;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  .track-card .remove {
+    background: #2b0000;
+    border-color: #ff5555;
+    color: #ff9d9d;
+    padding: 4px 6px;
+    font-size: 8px;
+  }
+
+  .track-card .remove:hover {
+    background: #ff5555;
+    color: #2b0000;
+  }
+
+  .track-controls {
+    display: grid;
+    gap: 7px;
+  }
+
+  .track-controls label {
+    display: block;
+    margin-bottom: 2px;
+  }
+
+  .track-controls select,
+  .track-controls input[type="range"] {
+    width: 100%;
+  }
+
+  .piano {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(72px, 1fr));
+    gap: 6px;
+  }
+
+  .key {
+    padding: 16px 4px;
+    text-align: center;
+    font-size: 8px;
+    background: #0d0620;
+    border: 3px solid var(--yellow);
+    cursor: pointer;
+    user-select: none;
+    box-shadow: 3px 3px 0 #000;
+    transition: background .15s ease, color .15s ease, transform .1s ease;
+  }
+
+  .key:hover {
+    background: var(--yellow);
+    color: #262000;
+  }
+
+  .key.active {
+    background: var(--green);
+    border-color: var(--green);
+    color: #00220f;
+    transform: translateY(2px);
+  }
+
+  .tips {
+    font-size: 8px;
+    color: var(--muted);
+    line-height: 1.9;
+  }
+
+  .status {
+    margin-top: 10px;
+    font-size: 8px;
+    color: var(--green);
+    min-height: 14px;
+  }
+
+  footer {
+    text-align: center;
+    font-size: 8px;
+    color: var(--muted);
+    margin-top: 20px;
+    line-height: 1.8;
+  }
+
+  @media (max-width: 1100px) {
+    .studio {
+      grid-template-columns: 1fr;
+    }
+
+    .side-panel {
+      order: 2;
+      min-height: auto;
+    }
+
+    .track-list {
+      min-height: 220px;
+    }
+  }
+
+  @media (max-width: 760px) {
+    .cell {
+      width: 18px;
+      height: 24px;
+    }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="title">
+    <h1>PIXEL ROGUELIKE MUSIC</h1>
+    <div class="subtitle">ДИНАМИЧНАЯ 8-БИТНАЯ ПЕСНЯ СОЗДАЁТСЯ ПРИ КАЖДОМ ЗАПУСКЕ</div>
+  </div>
+
+  <section class="panel">
+    <div class="panel-title">TRANSPORT</div>
+    <div class="toolbar">
+      <button id="playBtn" class="btn-pink">▶ PLAY</button>
+      <button id="stopBtn">■ STOP</button>
+      <button id="clearBtn" class="btn-yellow">✖ CLEAR ALL</button>
+
+      <button id="rogueBtn" class="btn-green">🎲 NEW DYNAMIC SONG</button>
+      <button id="randomBtn" class="btn-green">🎲 RANDOM ALL TRACKS</button>
+
+      <label for="bpm">BPM</label>
+      <input id="bpm" type="number" min="40" max="240" value="150">
+
+      <label for="projectLength">LENGTH</label>
+      <select id="projectLength">
+        <option value="32">32 STEPS</option>
+        <option value="64" selected>64 STEPS</option>
+        <option value="128">128 STEPS</option>
+        <option value="256">256 STEPS</option>
+      </select>
+
+      <label for="noteLength">NOTE LENGTH</label>
+      <select id="noteLength">
+        <option value="1">1 STEP</option>
+        <option value="2">2 STEPS</option>
+        <option value="3">3 STEPS</option>
+        <option value="4">4 STEPS</option>
+        <option value="5">5 STEPS</option>
+        <option value="8">8 STEPS</option>
+      </select>
+
+      <label for="masterVolume">MASTER</label>
+      <input id="masterVolume" type="range" min="0" max="100" value="75">
+
+      <button id="exportBtn" class="btn-green">💾 SAVE WAV [S]</button>
+      <button id="saveJsonBtn" class="btn-yellow">📂 SAVE JSON</button>
+      <button id="loadBtn" class="btn-yellow">📁 LOAD JSON</button>
+    </div>
+    <div class="status" id="status">ГОТОВ. ПРОБЕЛ = PLAY / STOP · S = SAVE WAV · ПРАВАЯ МЫШЬ = СТЕРЕТЬ.</div>
+  </section>
+
+  <div class="studio">
+    <section class="panel sequencer-panel">
+      <div class="panel-title">SEQUENCER · ЛЕВАЯ КНОПКА = НОТА · ПРАВАЯ ЗАЖАТАЯ = СТЕРЕТЬ</div>
+
+      <div class="ruler" id="ruler"></div>
+
+      <div class="sequencer">
+        <div class="grid" id="grid"></div>
+      </div>
+    </section>
+
+    <aside class="side-panel">
+      <div class="panel-title">TRACKS</div>
+
+      <div class="toolbar" style="margin-bottom: 12px;">
+        <select id="newTrackType">
+          <option value="lead">LEAD</option>
+          <option value="harmony">HARMONY</option>
+          <option value="bass">BASS</option>
+          <option value="arp">ARPEGGIO</option>
+          <option value="drum">KICK / SNARE</option>
+          <option value="hat">HAT / NOISE</option>
+          <option value="pluck">PLUCK</option>
+          <option value="pad">PAD</option>
+        </select>
+
+        <button id="addTrackBtn" class="btn-green">+ ADD TRACK</button>
+      </div>
+
+      <div class="track-list" id="trackList"></div>
+    </aside>
+  </div>
+
+  <section class="panel">
+    <div class="panel-title">ПРОБЕЛ = PLAY / STOP · S = SAVE WAV · ПИАНИНО: Q W E R T Y U I O</div>
+    <div class="piano" id="piano"></div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-title">ЧТО ИЗМЕНИЛОСЬ</div>
+    <div class="tips">
+      1. ПЕСНЯ СТАЛА БЫСТРЕЕ И ЭНЕРГИЧНЕЕ.<br>
+      2. БАС ИГРАЕТ АКТИВНЫЙ РИТМ, А НЕ ПРОСТО ДЛИННЫЕ НОТЫ.<br>
+      3. БАРАБАНЫ И ХЭТЫ СОЗДАЮТ ДВИЖЕНИЕ.<br>
+      4. АРПЕДЖИО И PLUCK ДОБАВЛЯЮТ СКОРОСТЬ.<br>
+      5. КАЖДАЯ ПЕСНЯ ГЕНЕРИРУЕТСЯ ПО-НОВОМУ.
+    </div>
+  </section>
+
+  <footer>
+    MADE WITH HTML · CSS · JAVASCRIPT · WEB AUDIO API<br>
+    PIXEL ROGUELIKE MUSIC v8.0
+  </footer>
+</div>
+
+<script>
+const NOTE_NAMES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
+
+const INSTRUMENT_TYPES = {
+  lead: { name: "LEAD", color: "#37ff8b", wave: "square", volume: 62, pan: 0, baseLength: 0.22 },
+  harmony: { name: "HARMONY", color: "#29f3ff", wave: "triangle", volume: 42, pan: -0.25, baseLength: 0.3 },
+  bass: { name: "BASS", color: "#b26bff", wave: "square", volume: 72, pan: 0, baseLength: 0.2 },
+  arp: { name: "ARPEGGIO", color: "#ffd400", wave: "square", volume: 38, pan: 0.3, baseLength: 0.1 },
+  drum: { name: "KICK / SNARE", color: "#ff3ea5", wave: "square", volume: 85, pan: 0, baseLength: 0.18 },
+  hat: { name: "HAT / NOISE", color: "#ff9f43", wave: "square", volume: 45, pan: 0.12, baseLength: 0.06 },
+  pluck: { name: "PLUCK", color: "#ff7ad9", wave: "sawtooth", volume: 48, pan: -0.18, baseLength: 0.1 },
+  pad: { name: "PAD", color: "#7d8bff", wave: "sine", volume: 28, pan: 0.15, baseLength: 0.8 }
+};
+
+const SCALES = {
+  "A MINOR": ["A", "B", "C", "D", "E", "F", "G", "A"],
+  "E MINOR": ["E", "F#", "G", "A", "B", "C", "D", "E"],
+  "D MINOR": ["D", "E", "F", "G", "A", "A#", "C", "D"],
+  "C MAJOR": ["C", "D", "E", "F", "G", "A", "B", "C"],
+  "G MAJOR": ["G", "A", "B", "C", "D", "E", "F#", "G"],
+  "A MAJOR": ["A", "B", "C#", "D", "E", "F#", "G#", "A"]
+};
+
+const PIANO_NOTES = [
+  "C4", "D4", "E4", "F4", "G4", "A4", "B4", "C5", "D5"
+];
+
+const PIANO_KEYS = ["q", "w", "e", "r", "t", "y", "u", "i", "o"];
+
+let project = createEmptyProject();
+let currentStep = 0;
+let isPlaying = false;
+let nextStepTime = 0;
+let schedulerId = null;
+let audioContext = null;
+let masterGain = null;
+let compressor = null;
+
+let isErasing = false;
+
+const grid = document.getElementById("grid");
+const ruler = document.getElementById("ruler");
+const trackList = document.getElementById("trackList");
+const piano = document.getElementById("piano");
+const status = document.getElementById("status");
+const playBtn = document.getElementById("playBtn");
+const bpmInput = document.getElementById("bpm");
+const projectLengthInput = document.getElementById("projectLength");
+const noteLengthInput = document.getElementById("noteLength");
+const newTrackTypeInput = document.getElementById("newTrackType");
+const masterVolume = document.getElementById("masterVolume");
+
+function createTrack(type, steps) {
+  const template = INSTRUMENT_TYPES[type];
+
+  return {
+    id: `${type}-${Date.now()}-${Math.floor(Math.random() * 10000)}`,
+    type,
+    name: template.name,
+    color: template.color,
+    wave: template.wave,
+    volume: template.volume,
+    pan: template.pan,
+    baseLength: template.baseLength,
+    notes: Array(steps).fill(null)
+  };
+}
+
+function createEmptyProject() {
+  const steps = 64;
+
+  return {
+    bpm: 150,
+    steps,
+    tracks: [
+      createTrack("lead", steps),
+      createTrack("harmony", steps),
+      createTrack("bass", steps),
+      createTrack("arp", steps),
+      createTrack("drum", steps),
+      createTrack("hat", steps),
+      createTrack("pluck", steps),
+      createTrack("pad", steps)
+    ]
+  };
+}
+
+function noteToFrequency(note) {
+  const match = note.match(/^([A-G]#?)(\d)$/);
+  if (!match) return 440;
+
+  const name = match[1];
+  const octave = Number(match[2]);
+  const semitone = NOTE_NAMES.indexOf(name);
+  const midi = (octave + 1) * 12 + semitone;
+
+  return 440 * Math.pow(2, (midi - 69) / 12);
+}
+
+function ensureAudio() {
+  if (!audioContext) {
+    audioContext = new (window.AudioContext || window.webkitAudioContext)();
+
+    masterGain = audioContext.createGain();
+    compressor = audioContext.createDynamicsCompressor();
+
+    compressor.threshold.value = -16;
+    compressor.knee.value = 18;
+    compressor.ratio.value = 7;
+    compressor.attack.value = 0.003;
+    compressor.release.value = 0.14;
+
+    masterGain.connect(compressor);
+    compressor.connect(audioContext.destination);
+  }
+
+  if (audioContext.state === "suspended") {
+    audioContext.resume();
+  }
+
+  masterGain.gain.value = masterVolume.value / 100;
+}
+
+function getTrackNode(track, context = audioContext) {
+  const gain = context.createGain();
+  const panner = context.createStereoPanner();
+
+  gain.gain.value = track.volume / 100 * 0.5;
+  panner.pan.value = track.pan;
+
+  gain.connect(panner);
+  panner.connect(masterGain);
+
+  return gain;
+}
+
+function playSynthNote(track, noteData, time, duration, context = audioContext, destination = null) {
+  const frequency = noteToFrequency(noteData.note);
+
+  const oscillator = context.createOscillator();
+  const gain = context.createGain();
+  const filter = context.createBiquadFilter();
+
+  oscillator.type = track.wave;
+  oscillator.frequency.setValueAtTime(frequency, time);
+
+  filter.type = "lowpass";
+  filter.frequency.value = track.type === "pad" ? 3200 : 7200;
+  filter.Q.value = 1;
+
+  const attack = track.type === "pad" ? 0.12 : 0.004;
+  const release = track.type === "pad" ? duration * 0.45 : Math.max(0.025, duration * 0.3);
+  const peak = 0.38;
+
+  gain.gain.setValueAtTime(0.0001, time);
+  gain.gain.exponentialRampToValueAtTime(peak, time + attack);
+  gain.gain.exponentialRampToValueAtTime(0.0001, time + duration + release);
+
+  oscillator.connect(filter);
+  filter.connect(gain);
+
+  if (destination) {
+    gain.connect(destination);
+  } else {
+    gain.connect(getTrackNode(track, context));
+  }
+
+  oscillator.start(time);
+  oscillator.stop(time + duration + release + 0.05);
+}
+
+function playNoise(track, time, duration, type, context = audioContext, destination = null) {
+  const sampleRate = context.sampleRate;
+  const bufferSize = Math.max(1, Math.floor(sampleRate * duration));
+  const buffer = context.createBuffer(1, bufferSize, sampleRate);
+  const data = buffer.getChannelData(0);
+
+  for (let i = 0; i < bufferSize; i++) {
+    const envelope = 1 - i / bufferSize;
+    data[i] = (Math.random() * 2 - 1) * envelope;
+  }
+
+  const source = context.createBufferSource();
+  const gain = context.createGain();
+  const filter = context.createBiquadFilter();
+
+  source.buffer = buffer;
+
+  if (type === "kick") {
+    filter.type = "lowpass";
+    filter.frequency.value = 210;
+    gain.gain.value = 0.95;
+  } else if (type === "snare") {
+    filter.type = "highpass";
+    filter.frequency.value = 1500;
+    gain.gain.value = 0.6;
+  } else {
+    filter.type = "highpass";
+    filter.frequency.value = 7200;
+    gain.gain.value = 0.3;
+  }
+
+  source.connect(filter);
+  filter.connect(gain);
+
+  if (destination) {
+    gain.connect(destination);
+  } else {
+    gain.connect(getTrackNode(track, context));
+  }
+
+  source.start(time);
+}
+
+function playCell(track, step, preview = false, context = audioContext, destination = null, scheduledTime = null) {
+  ensureAudio();
+
+  const noteData = track.notes[step];
+  if (!noteData) return;
+
+  const time = scheduledTime === null ? context.currentTime : scheduledTime;
+  const bpm = Number(bpmInput.value) || 120;
+  const stepDuration = 60 / bpm / 4;
+
+  let duration;
+
+  if (preview) {
+    duration = 0.22;
+  } else {
+    duration = noteData.length * stepDuration * 0.85;
+  }
+
+  if (track.type === "drum") {
+    const type = noteData.note === "KICK" ? "kick" : "snare";
+    playNoise(track, time, duration, type, context, destination);
+    return;
+  }
+
+  if (track.type === "hat") {
+    playNoise(track, time, duration, "hat", context, destination);
+    return;
+  }
+
+  playSynthNote(track, noteData, time, duration, context, destination);
+}
+
+function buildRuler() {
+  ruler.innerHTML = "";
+
+  const empty = document.createElement("div");
+  ruler.appendChild(empty);
+
+  for (let step = 0; step < project.steps; step++) {
+    const cell = document.createElement("div");
+
+    if (step % 16 === 0) {
+      cell.textContent = `BAR ${step / 16 + 1}`;
+      cell.className = "bar";
+    } else if (step % 4 === 0) {
+      cell.textContent = step + 1;
+    }
+
+    ruler.appendChild(cell);
+  }
+
+  ruler.style.gridTemplateColumns = `120px repeat(${project.steps}, 22px)`;
+  ruler.style.minWidth = `${120 + project.steps * 25}px`;
+}
+
+function buildGrid() {
+  grid.innerHTML = "";
+
+  grid.style.gridTemplateColumns = `120px repeat(${project.steps}, 22px)`;
+  grid.style.minWidth = `${120 + project.steps * 25}px`;
+
+  project.tracks.forEach(track => {
+    const label = document.createElement("div");
+    label.className = "row-label";
+
+    const color = document.createElement("div");
+    color.className = "row-color";
+    color.style.background = track.color;
+
+    label.appendChild(color);
+    label.append(track.name);
+    grid.appendChild(label);
+
+    for (let step = 0; step < project.steps; step++) {
+      const cell = document.createElement("div");
+      cell.className = "cell";
+      cell.dataset.trackId = track.id;
+      cell.dataset.step = step;
+
+      if (step % 4 === 0) cell.classList.add("beat");
+
+      cell.addEventListener("mousedown", event => {
+        if (event.button === 2) {
+          event.preventDefault();
+          isErasing = true;
+          eraseNoteAt(track.id, step, cell);
+          return;
+        }
+
+        if (event.button === 0) {
+          handleCellClick(track.id, step, cell);
+        }
+      });
+
+      cell.addEventListener("mouseenter", () => {
+        if (isErasing) {
+          eraseNoteAt(track.id, step, cell);
+        }
+      });
+
+      grid.appendChild(cell);
+    }
+  });
+}
+
+document.addEventListener("contextmenu", event => {
+  event.preventDefault();
+});
+
+document.addEventListener("mouseup", event => {
+  if (event.button === 2) {
+    isErasing = false;
+  }
+});
+
+function getTrackById(trackId) {
+  return project.tracks.find(track => track.id === trackId);
+}
+
+function eraseNoteAt(trackId, step, cellElement = null) {
+  const track = getTrackById(trackId);
+  const noteStart = findNoteStart(track, step);
+
+  if (noteStart === null) return;
+
+  if (cellElement) {
+    cellElement.classList.add("erasing");
+    setTimeout(() => cellElement.classList.remove("erasing"), 180);
+  }
+
+  track.notes[noteStart] = null;
+  updateGrid();
+  status.textContent = "НОТА СТЁРТА.";
+}
+
+function handleCellClick(trackId, step, cellElement = null) {
+  const track = getTrackById(trackId);
+  const existingNoteIndex = findNoteStart(track, step);
+
+  if (existingNoteIndex !== null) {
+    track.notes[existingNoteIndex] = null;
+    updateGrid();
+    return;
+  }
+
+  const selectedLength = Number(noteLengthInput.value) || 1;
+  const availableLength = getAvailableLength(track, step);
+  const length = Math.min(selectedLength, availableLength);
+
+  if (length < 1) {
+    status.textContent = "НЕТ МЕСТА ДЛЯ ДЛИННОЙ НОТЫ.";
+    return;
+  }
+
+  track.notes[step] = {
+    note: defaultNoteForTrack(track, step),
+    length
+  };
+
+  if (cellElement) {
+    cellElement.classList.remove("note-pop");
+    void cellElement.offsetWidth;
+    cellElement.classList.add("note-pop");
+  }
+
+  playCell(track, step, true);
+  updateGrid();
+
+  status.textContent = `НОТА ПОСТАВЛЕНА: ${length} ШАГ${length > 1 ? "ОВ" : ""}.`;
+}
+
+function findNoteStart(track, step) {
+  for (let index = step; index >= 0; index--) {
+    const note = track.notes[index];
+
+    if (!note) continue;
+
+    const end = index + note.length - 1;
+
+    if (step >= index && step <= end) {
+      return index;
+    }
+
+    if (index < step && end < step) {
+      break;
+    }
+  }
+
+  return null;
+}
+
+function getAvailableLength(track, step) {
+  let available = 0;
+
+  for (let index = step; index < project.steps; index++) {
+    if (track.notes[index]) break;
+    available++;
+  }
+
+  return available;
+}
+
+function defaultNoteForTrack(track, step, scaleName = "A MINOR") {
+  if (track.type === "drum") {
+    return step % 8 === 0 ? "KICK" : "SNARE";
+  }
+
+  if (track.type === "hat") {
+    return "HAT";
+  }
+
+  const scale = SCALES[scaleName];
+  const octave = track.type === "bass" ? 2 : track.type === "harmony" ? 4 : 5;
+  const index = step % scale.length;
+
+  return `${scale[index]}${octave}`;
+}
+
+function updateGrid() {
+  document.querySelectorAll(".cell").forEach(cell => {
+    const track = getTrackById(cell.dataset.trackId);
+    const step = Number(cell.dataset.step);
+
+    cell.classList.remove("note-start", "note-continue");
+
+    const noteStart = findNoteStart(track, step);
+
+    if (noteStart !== null) {
+      cell.style.color = track.color;
+
+      if (noteStart === step) {
+        cell.classList.add("note-start");
+      } else {
+        cell.classList.add("note-continue");
+      }
+    } else {
+      cell.style.color = "";
+    }
+
+    cell.classList.toggle("current", isPlaying && step === currentStep);
+  });
+}
+
+function buildTrackList() {
+  trackList.innerHTML = "";
+
+  project.tracks.forEach(track => {
+    const card = document.createElement("div");
+    card.className = "track-card";
+
+    const title = document.createElement("h3");
+    title.textContent = track.name;
+
+    const removeButton = document.createElement("button");
+    removeButton.textContent = "✖";
+    removeButton.className = "remove";
+
+    removeButton.addEventListener("click", () => {
+      if (project.tracks.length <= 1) {
+        status.textContent = "НУЖНА МИНИМУМ ОДНА ДОРОЖКА.";
+        return;
+      }
+
+      project.tracks = project.tracks.filter(item => item.id !== track.id);
+      buildTrackList();
+      buildGrid();
+      updateGrid();
+      status.textContent = "ДОРОЖКА УДАЛЕНА.";
+    });
+
+    title.appendChild(removeButton);
+    card.appendChild(title);
+
+    const controls = document.createElement("div");
+    controls.className = "track-controls";
+
+    const typeLabel = document.createElement("label");
+    typeLabel.textContent = "ИНСТРУМЕНТ";
+
+    const typeSelect = document.createElement("select");
+
+    Object.keys(INSTRUMENT_TYPES).forEach(type => {
+      const option = document.createElement("option");
+      option.value = type;
+      option.textContent = INSTRUMENT_TYPES[type].name;
+      option.selected = track.type === type;
+      typeSelect.appendChild(option);
+    });
+
+    typeSelect.addEventListener("change", () => {
+      const template = INSTRUMENT_TYPES[typeSelect.value];
+
+      track.type = typeSelect.value;
+      track.name = template.name;
+      track.color = template.color;
+      track.wave = template.wave;
+      track.volume = template.volume;
+      track.pan = template.pan;
+      track.baseLength = template.baseLength;
+
+      buildTrackList();
+      buildGrid();
+      updateGrid();
+      status.textContent = `ИНСТРУМЕНТ ИЗМЕНЁН: ${template.name}.`;
+    });
+
+    controls.appendChild(typeLabel);
+    controls.appendChild(typeSelect);
+
+    if (track.type !== "drum" && track.type !== "hat") {
+      const waveLabel = document.createElement("label");
+      waveLabel.textContent = "ВОЛНА";
+
+      const waveSelect = document.createElement("select");
+      ["square", "triangle", "sawtooth", "sine"].forEach(wave => {
+        const option = document.createElement("option");
+        option.value = wave;
+        option.textContent = wave.toUpperCase();
+        option.selected = track.wave === wave;
+        waveSelect.appendChild(option);
+      });
+
+      waveSelect.addEventListener("change", () => {
+        track.wave = waveSelect.value;
+      });
+
+      controls.appendChild(waveLabel);
+      controls.appendChild(waveSelect);
+    }
+
+    const volumeLabel = document.createElement("label");
+    volumeLabel.textContent = "ГРОМКОСТЬ";
+
+    const volume = document.createElement("input");
+    volume.type = "range";
+    volume.min = 0;
+    volume.max = 100;
+    volume.value = track.volume;
+
+    volume.addEventListener("input", () => {
+      track.volume = Number(volume.value);
+    });
+
+    controls.appendChild(volumeLabel);
+    controls.appendChild(volume);
+
+    const panLabel = document.createElement("label");
+    panLabel.textContent = "ПАНОРАМА L / R";
+
+    const pan = document.createElement("input");
+    pan.type = "range";
+    pan.min = -100;
+    pan.max = 100;
+    pan.value = track.pan * 100;
+
+    pan.addEventListener("input", () => {
+      track.pan = Number(pan.value) / 100;
+    });
+
+    controls.appendChild(panLabel);
+    controls.appendChild(pan);
+
+    const baseLengthLabel = document.createElement("label");
+    baseLengthLabel.textContent = "ДЛИНА ЗВУКА";
+
+    const baseLength = document.createElement("input");
+    baseLength.type = "range";
+    baseLength.min = 4;
+    baseLength.max = 100;
+    baseLength.value = track.baseLength * 100;
+
+    baseLength.addEventListener("input", () => {
+      track.baseLength = Number(baseLength.value) / 100;
+    });
+
+    controls.appendChild(baseLengthLabel);
+    controls.appendChild(baseLength);
+
+    const testButton = document.createElement("button");
+    testButton.textContent = "ТЕСТ ЗВУКА";
+    testButton.className = "btn-purple";
+
+    testButton.addEventListener("click", () => {
+      const testStep = currentStep || 0;
+      const note = track.notes[testStep] || {
+        note: defaultNoteForTrack(track, testStep),
+        length: 1
+      };
+
+      track.notes[testStep] = note;
+      playCell(track, testStep, true);
+      updateGrid();
+    });
+
+    controls.appendChild(testButton);
+    card.appendChild(controls);
+    trackList.appendChild(card);
+  });
+}
+
+function buildPiano() {
+  piano.innerHTML = "";
+
+  PIANO_NOTES.forEach((note, index) => {
+    const key = document.createElement("div");
+    key.className = "key";
+    key.textContent = `${PIANO_KEYS[index].toUpperCase()} · ${note}`;
+    key.dataset.note = note;
+
+    key.addEventListener("mousedown", () => {
+      playPianoNote(note);
+    });
+
+    piano.appendChild(key);
+  });
+}
+
+function playPianoNote(note) {
+  ensureAudio();
+
+  const oscillator = audioContext.createOscillator();
+  const gain = audioContext.createGain();
+
+  oscillator.type = "square";
+  oscillator.frequency.value = noteToFrequency(note);
+
+  gain.gain.setValueAtTime(0.0001, audioContext.currentTime);
+  gain.gain.exponentialRampToValueAtTime(0.35, audioContext.currentTime + 0.01);
+  gain.gain.exponentialRampToValueAtTime(0.0001, audioContext.currentTime + 0.4);
+
+  oscillator.connect(gain);
+  gain.connect(masterGain);
+
+  oscillator.start();
+  oscillator.stop(audioContext.currentTime + 0.45);
+}
+
+function scheduler() {
+  const bpm = Number(bpmInput.value) || 120;
+  const stepDuration = 60 / bpm / 4;
+
+  while (nextStepTime < audioContext.currentTime + 0.2) {
+    const step = currentStep;
+    const scheduledTime = nextStepTime;
+
+    project.tracks.forEach(track => {
+      if (track.notes[step]) {
+        playCell(track, step, false, audioContext, null, scheduledTime);
+      }
+    });
+
+    currentStep = (currentStep + 1) % project.steps;
+    nextStepTime += stepDuration;
+  }
+
+  updateGrid();
+}
+
+function startPlayback() {
+  ensureAudio();
+
+  isPlaying = true;
+  currentStep = 0;
+  nextStepTime = audioContext.currentTime + 0.08;
+
+  schedulerId = setInterval(scheduler, 20);
+
+  playBtn.textContent = "■ ИГРАЕТ";
+  playBtn.classList.add("playing");
+  status.textContent = "ИГРАЕТ... ПРОБЕЛ — ОСТАНОВИТЬ.";
+}
+
+function stopPlayback() {
+  isPlaying = false;
+  clearInterval(schedulerId);
+  currentStep = 0;
+
+  playBtn.textContent = "▶ PLAY";
+  playBtn.classList.remove("playing");
+  status.textContent = "ОСТАНОВЛЕНО. ПРОБЕЛ — ИГРАТЬ.";
+  updateGrid();
+}
+
+function togglePlayback() {
+  if (isPlaying) {
+    stopPlayback();
+  } else {
+    startPlayback();
+  }
+}
+
+function clearAll() {
+  project.tracks.forEach(track => {
+    track.notes = Array(project.steps).fill(null);
+  });
+
+  updateGrid();
+  status.textContent = "ВСЕ ДОРОЖКИ ОЧИЩЕНЫ.";
+}
+
+function addNote(track, step, note, length = 1) {
+  if (step >= project.steps) return;
+
+  const available = getAvailableLength(track, step);
+  const finalLength = Math.min(length, available);
+
+  if (finalLength > 0) {
+    track.notes[step] = {
+      note,
+      length: finalLength
+    };
+  }
+}
+
+function getTrackByType(type) {
+  return project.tracks.find(track => track.type === type);
+}
+
+function ensureTrack(type) {
+  let track = getTrackByType(type);
+
+  if (!track) {
+    track = createTrack(type, project.steps);
+    project.tracks.push(track);
+  }
+
+  return track;
+}
+
+function randomChoice(array) {
+  return array[Math.floor(Math.random() * array.length)];
+}
+
+function generateDynamicRoguelikeSong() {
+  clearAll();
+
+  const scaleName = randomChoice([
+    "A MINOR",
+    "E MINOR",
+    "D MINOR",
+    "C MAJOR",
+    "G MAJOR",
+    "A MAJOR"
+  ]);
+
+  const scale = SCALES[scaleName];
+
+  bpmInput.value = randomChoice([148, 152, 156, 160, 164, 168, 172]);
+
+  const lead = ensureTrack("lead");
+  const harmony = ensureTrack("harmony");
+  const bass = ensureTrack("bass");
+  const arp = ensureTrack("arp");
+  const drum = ensureTrack("drum");
+  const hat = ensureTrack("hat");
+  const pluck = ensureTrack("pluck");
+  const pad = ensureTrack("pad");
+
+  const bassPatterns = [
+    [0, 2, 3, 6, 8, 10, 11, 14],
+    [0, 3, 4, 7, 8, 11, 12, 15],
+    [0, 2, 4, 6, 8, 10, 12, 14],
+    [0, 1, 4, 6, 8, 9, 12, 14],
+    [0, 3, 5, 7, 8, 11, 13, 15]
+  ];
+
+  const melodyPatterns = [
+    [0, 2, 3, 6, 8, 10, 12, 15],
+    [0, 1, 4, 6, 8, 11, 13, 14],
+    [0, 3, 4, 7, 9, 10, 13, 15],
+    [0, 2, 5, 7, 8, 11, 12, 14],
+    [0, 4, 5, 8, 10, 12, 14, 15]
+  ];
+
+  const drumPatterns = [
+    [0, 2, 4, 6, 8, 10, 12, 14],
+    [0, 3, 4, 7, 8, 11, 12, 15],
+    [0, 2, 5, 6, 8, 10, 13, 14],
+    [0, 4, 6, 7, 8, 12, 14, 15]
+  ];
+
+  const bassPattern = randomChoice(bassPatterns);
+  const melodyPattern = randomChoice(melodyPatterns);
+  const drumPattern = randomChoice(drumPatterns);
+
+  const bars = project.steps / 16;
+
+  for (let bar = 0; bar < bars; bar++) {
+    const offset = bar * 16;
+
+    bassPattern.forEach((position, index) => {
+      const noteName = scale[(index * 2 + bar) % scale.length];
+      addNote(bass, offset + position, `${noteName}2`, randomChoice([1, 1, 1, 2]));
+    });
+
+    melodyPattern.forEach((position, index) => {
+      const noteName = scale[(index * 3 + bar * 2) % scale.length];
+      addNote(lead, offset + position, `${noteName}5`, randomChoice([1, 1, 1, 2]));
+    });
+
+    for (let chord = 0; chord < 4; chord++) {
+      const chordStart = offset + chord * 4;
+      const root = scale[(chord * 2 + bar) % scale.length];
+
+      addNote(harmony, chordStart, `${root}4`, 2);
+      addNote(harmony, chordStart + 2, `${scale[(chord * 2 + bar + 2) % scale.length]}4`, 2);
+    }
+
+    drumPattern.forEach(position => {
+      addNote(drum, offset + position, position % 8 === 0 ? "KICK" : "SNARE", 1);
+    });
+
+    for (let i = 0; i < 16; i++) {
+      if (i % 2 === 1 || Math.random() < 0.25) {
+        addNote(hat, offset + i, "HAT", 1);
+      }
+    }
+
+    for (let i = 0; i < 16; i += 2) {
+      const noteName = scale[(i + bar) % scale.length];
+      addNote(arp, offset + i, `${noteName}5`, 1);
+    }
+
+    const pluckPositions = randomChoice([
+      [0, 3, 6, 10],
+      [1, 4, 8, 12],
+      [0, 5, 9, 14],
+      [2, 6, 9, 13]
+    ]);
+
+    pluckPositions.forEach(position => {
+      const noteName = scale[Math.floor(Math.random() * scale.length)];
+      addNote(pluck, offset + position, `${noteName}5`, 1);
+    });
+
+    const padNote = scale[bar % scale.length];
+    addNote(pad, offset, `${padNote}3`, 16);
+  }
+
+  buildTrackList();
+  buildGrid();
+  updateGrid();
+
+  status.textContent = `НОВАЯ ДИНАМИЧНАЯ ПЕСНЯ ГОТОВА: ${scaleName}, ${bpmInput.value} BPM.`;
+}
+
+function randomizeProject() {
+  ensureTrack("lead");
+  ensureTrack("harmony");
+  ensureTrack("bass");
+  ensureTrack("arp");
+  ensureTrack("drum");
+  ensureTrack("hat");
+  ensureTrack("pluck");
+  ensureTrack("pad");
+
+  clearAll();
+
+  const lead = getTrackByType("lead");
+  const bass = getTrackByType("bass");
+  const harmony = getTrackByType("harmony");
+  const drum = getTrackByType("drum");
+  const hat = getTrackByType("hat");
+  const arp = getTrackByType("arp");
+  const pluck = getTrackByType("pluck");
+  const pad = getTrackByType("pad");
+
+  bpmInput.value = randomChoice([148, 154, 160, 166, 172, 178]);
+
+  const bars = project.steps / 16;
+
+  for (let bar = 0; bar < bars; bar++) {
+    const offset = bar * 16;
+
+    for (let i = 0; i < 16; i += 2) {
+      if (Math.random() < 0.7) {
+        addNote(lead, offset + i, defaultNoteForTrack(lead, i), randomChoice([1, 1, 2]));
+      }
+    }
+
+    for (let i = 0; i < 16; i += 2) {
+      if (Math.random() < 0.8) {
+        addNote(bass, offset + i, defaultNoteForTrack(bass, i), 1);
+      }
+    }
+
+    addNote(harmony, offset, defaultNoteForTrack(harmony, offset), 2);
+    addNote(harmony, offset + 2, defaultNoteForTrack(harmony, offset + 2), 2);
+    addNote(harmony, offset + 4, defaultNoteForTrack(harmony, offset + 4), 2);
+    addNote(harmony, offset + 6, defaultNoteForTrack(harmony, offset + 6), 2);
+    addNote(harmony, offset + 8, defaultNoteForTrack(harmony, offset + 8), 2);
+    addNote(harmony, offset + 10, defaultNoteForTrack(harmony, offset + 10), 2);
+    addNote(harmony, offset + 12, defaultNoteForTrack(harmony, offset + 12), 2);
+    addNote(harmony, offset + 14, defaultNoteForTrack(harmony, offset + 14), 2);
+
+    addNote(drum, offset, "KICK", 1);
+    addNote(drum, offset + 2, "SNARE", 1);
+    addNote(drum, offset + 4, "KICK", 1);
+    addNote(drum, offset + 6, "SNARE", 1);
+    addNote(drum, offset + 8, "KICK", 1);
+    addNote(drum, offset + 10, "SNARE", 1);
+    addNote(drum, offset + 12, "KICK", 1);
+    addNote(drum, offset + 14, "SNARE", 1);
+
+    for (let i = 0; i < 16; i++) {
+      if (i % 2 === 1 || Math.random() < 0.3) {
+        addNote(hat, offset + i, "HAT", 1);
+      }
+    }
+
+    for (let i = 0; i < 16; i += 2) {
+      addNote(arp, offset + i, defaultNoteForTrack(arp, i), 1);
+    }
+
+    for (let i = 0; i < 16; i += 3) {
+      if (Math.random() < 0.6) {
+        addNote(pluck, offset + i, defaultNoteForTrack(pluck, i), 1);
+      }
+    }
+
+    addNote(pad, offset, defaultNoteForTrack(pad, offset), 16);
+  }
+
+  buildTrackList();
+  buildGrid();
+  updateGrid();
+  status.textContent = "ДИНАМИЧНЫЙ СЛУЧАЙНЫЙ ТРЕК СОЗДАН. ВСЕ ИНСТРУМЕНТЫ ИСПОЛЬЗОВАНЫ.";
+}
+
+function saveProjectJson() {
+  const data = {
+    version: 8,
+    bpm: Number(bpmInput.value),
+    steps: project.steps,
+    masterVolume: Number(masterVolume.value),
+    tracks: project.tracks
+  };
+
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+  const link = document.createElement("a");
+
+  link.href = URL.createObjectURL(blob);
+  link.download = "pixel-roguelike-project.json";
+  link.click();
+
+  status.textContent = "ПРОЕКТ СОХРАНЁН В JSON.";
+}
+
+function loadProject() {
+  const input = document.createElement("input");
+  input.type = "file";
+  input.accept = ".json";
+
+  input.onchange = () => {
+    const file = input.files[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+
+    reader.onload = () => {
+      try {
+        const data = JSON.parse(reader.result);
+
+        project = {
+          bpm: data.bpm || 150,
+          steps: data.steps || 64,
+          tracks: data.tracks || createEmptyProject().tracks
+        };
+
+        bpmInput.value = project.bpm;
+        projectLengthInput.value = project.steps;
+        masterVolume.value = data.masterVolume ?? 75;
+
+        buildTrackList();
+        buildGrid();
+        updateGrid();
+        status.textContent = "ПРОЕКТ ЗАГРУЖЕН.";
+      } catch {
+        status.textContent = "ОШИБКА: НЕПРАВИЛЬНЫЙ ФАЙЛ ПРОЕКТА.";
+      }
+    };
+
+    reader.readAsText(file);
+  };
+
+  input.click();
+}
+
+function audioBufferToWav(buffer) {
+  const numberOfChannels = buffer.numberOfChannels;
+  const sampleRate = buffer.sampleRate;
+  const length = buffer.length;
+  const bytesPerSample = 2;
+  const blockAlign = numberOfChannels * bytesPerSample;
+  const dataSize = length * blockAlign;
+  const bufferSize = 44 + dataSize;
+
+  const arrayBuffer = new ArrayBuffer(bufferSize);
+  const view = new DataView(arrayBuffer);
+
+  const writeString = (offset, text) => {
+    for (let i = 0; i < text.length; i++) {
+      view.setUint8(offset + i, text.charCodeAt(i));
+    }
+  };
+
+  writeString(0, "RIFF");
+  view.setUint32(4, bufferSize - 8, true);
+  writeString(8, "WAVE");
+  writeString(12, "fmt ");
+  view.setUint32(16, 16, true);
+  view.setUint16(20, 1, true);
+  view.setUint16(22, numberOfChannels, true);
+  view.setUint32(24, sampleRate, true);
+  view.setUint32(28, sampleRate * blockAlign, true);
+  view.setUint16(32, blockAlign, true);
+  view.setUint16(34, 16, true);
+  writeString(36, "data");
+  view.setUint32(40, dataSize, true);
+
+  let offset = 44;
+
+  for (let i = 0; i < length; i++) {
+    for (let channel = 0; channel < numberOfChannels; channel++) {
+      let sample = buffer.getChannelData(channel)[i];
+      sample = Math.max(-1, Math.min(1, sample));
+      view.setInt16(offset, sample < 0 ? sample * 0x8000 : sample * 0x7fff, true);
+      offset += 2;
+    }
+  }
+
+  return new Blob([arrayBuffer], { type: "audio/wav" });
+}
+
+async function exportWav() {
+  status.textContent = "СОЗДАЮ WAV...";
+
+  ensureAudio();
+
+  const bpm = Number(bpmInput.value) || 120;
+  const stepDuration = 60 / bpm / 4;
+  const duration = project.steps * stepDuration + 2;
+  const sampleRate = 44100;
+
+  const offlineContext = new OfflineAudioContext(
+    2,
+    Math.ceil(duration * sampleRate),
+    sampleRate
+  );
+
+  const offlineMaster = offlineContext.createGain();
+  const offlineCompressor = offlineContext.createDynamicsCompressor();
+
+  offlineMaster.gain.value = masterVolume.value / 100;
+
+  offlineMaster.connect(offlineCompressor);
+  offlineCompressor.connect(offlineContext.destination);
+
+  const originalMaster = masterGain;
+  const originalContext = audioContext;
+
+  masterGain = offlineMaster;
+  audioContext = offlineContext;
+
+  let time = 0.1;
+
+  for (let step = 0; step < project.steps; step++) {
+    project.tracks.forEach(track => {
+      const noteData = track.notes[step];
+
+      if (!noteData) return;
+
+      const noteDuration = noteData.length * stepDuration * 0.85;
+
+      if (track.type === "drum") {
+        playNoise(
+          track,
+          time,
+          noteDuration,
+          noteData.note === "KICK" ? "kick" : "snare",
+          offlineContext,
+          offlineMaster
+        );
+      } else if (track.type === "hat") {
+        playNoise(
+          track,
+          time,
+          noteDuration,
+          "hat",
+          offlineContext,
+          offlineMaster
+        );
+      } else {
+        playSynthNote(
+          track,
+          noteData,
+          time,
+          noteDuration,
+          offlineContext,
+          offlineMaster
+        );
+      }
+    });
+
+    time += stepDuration;
+  }
+
+  const renderedBuffer = await offlineContext.startRendering();
+
+  audioContext = originalContext;
+  masterGain = originalMaster;
+
+  const wavBlob = audioBufferToWav(renderedBuffer);
+  const link = document.createElement("a");
+
+  link.href = URL.createObjectURL(wavBlob);
+  link.download = "pixel-roguelike-song.wav";
+  link.click();
+
+  status.textContent = "МУЗЫКА СОХРАНЕНА В WAV.";
+}
+
+document.addEventListener("keydown", event => {
+  if (event.repeat) return;
+
+  if (event.code === "Space") {
+    event.preventDefault();
+    togglePlayback();
+    return;
+  }
+
+  if (event.code === "KeyS" && !event.ctrlKey && !event.metaKey) {
+    event.preventDefault();
+    exportWav();
+    return;
+  }
+
+  const index = PIANO_KEYS.indexOf(event.key.toLowerCase());
+  if (index === -1) return;
+
+  const note = PIANO_NOTES[index];
+  playPianoNote(note);
+
+  const key = piano.children[index];
+  key.classList.add("active");
+  setTimeout(() => key.classList.remove("active"), 120);
+});
+
+playBtn.addEventListener("click", togglePlayback);
+
+document.getElementById("stopBtn").addEventListener("click", stopPlayback);
+document.getElementById("clearBtn").addEventListener("click", clearAll);
+document.getElementById("rogueBtn").addEventListener("click", generateDynamicRoguelikeSong);
+document.getElementById("randomBtn").addEventListener("click", randomizeProject);
+document.getElementById("saveJsonBtn").addEventListener("click", saveProjectJson);
+document.getElementById("loadBtn").addEventListener("click", loadProject);
+document.getElementById("exportBtn").addEventListener("click", exportWav);
+
+document.getElementById("addTrackBtn").addEventListener("click", () => {
+  if (project.tracks.length >= 16) {
+    status.textContent = "МАКСИМУМ 16 ДОРОЖЕК.";
+    return;
+  }
+
+  const newTrack = createTrack(newTrackTypeInput.value, project.steps);
+  project.tracks.push(newTrack);
+
+  buildTrackList();
+  buildGrid();
+  updateGrid();
+  status.textContent = `ДОРОЖКА ДОБАВЛЕНА: ${newTrack.name}.`;
+});
+
+projectLengthInput.addEventListener("change", () => {
+  const newLength = Number(projectLengthInput.value);
+
+  project.steps = newLength;
+
+  project.tracks.forEach(track => {
+    const oldNotes = track.notes;
+    track.notes = Array(newLength).fill(null);
+
+    for (let i = 0; i < Math.min(oldNotes.length, newLength); i++) {
+      track.notes[i] = oldNotes[i];
+    }
+  });
+
+  if (currentStep >= newLength) {
+    currentStep = 0;
+  }
+
+  buildRuler();
+  buildGrid();
+  updateGrid();
+  status.textContent = `ДЛИНА ПРОЕКТА ИЗМЕНЕНА: ${newLength} ШАГОВ.`;
+});
+
+masterVolume.addEventListener("input", () => {
+  if (masterGain) {
+    masterGain.gain.value = masterVolume.value / 100;
+  }
+});
+
+generateDynamicRoguelikeSong();
+buildRuler();
+buildGrid();
+buildTrackList();
+buildPiano();
+updateGrid();
+</script>
+</body>
+</html>
